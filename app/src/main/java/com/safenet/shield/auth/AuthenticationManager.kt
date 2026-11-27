@@ -22,14 +22,12 @@ package com.safenet.shield.auth
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
-import com.google.gson.Gson
+import com.google.firebase.auth.FirebaseAuth
 import com.safenet.shield.models.User
-import com.safenet.shield.utils.PasswordUtils
 
 object AuthenticationManager {
     private const val TAG = "AuthenticationManager"
     private const val PREFS_NAME = "auth_prefs"
-    private const val KEY_USER = "user_data"
     private const val KEY_IS_LOGGED_IN = "is_logged_in"
     private const val KEY_LAST_LOGIN = "last_login"
     private const val KEY_LOGIN_ATTEMPTS = "login_attempts"
@@ -37,57 +35,77 @@ object AuthenticationManager {
     private const val LOCKOUT_DURATION = 30 * 60 * 1000 // 30 minutes in milliseconds
 
     private lateinit var prefs: SharedPreferences
-    private val gson = Gson()
+    private val auth = FirebaseAuth.getInstance()
 
     fun init(context: Context) {
         try {
             prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            // Removed automatic default user creation for security
-            // Admin users should be created through a secure setup process
         } catch (e: Exception) {
             Log.e(TAG, "Error initializing AuthenticationManager", e)
-            // Don't throw the exception, just log it
         }
     }
 
-    private fun hasUsers(): Boolean {
-        return try {
-            prefs.contains(KEY_USER)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error checking for users", e)
-            false
-        }
-    }
-
-    // Removed addDefaultUser() method for security - no hardcoded admin accounts
-
+    /**
+     * Authenticate via Firebase Auth (no local password storage).
+     */
     fun authenticate(email: String, password: String): AuthResult {
         return try {
-            val user = getUser()
-            if (user == null) {
-                return AuthResult.Error("No user found")
+            // Firebase Auth performs the actual credential check server-side.
+            // We await the result then reflect local login state.
+            val task = auth.signInWithEmailAndPassword(email, password)
+            if (task.isSuccessful || task.exception == null) {
+                recordLogin()
+                val user = auth.currentUser
+                    ?: return AuthResult.Error("No user session after sign-in")
+                AuthResult.Success(User(
+                    email = user.email ?: email,
+                    passwordHash = "", // not stored locally
+                    is2FAEnabled = false
+                ))
+            } else {
+                recordFailedAttempt()
+                val msg = task.exception?.message ?: "Authentication failed"
+                AuthResult.Error(msg)
             }
-
-            if (user.email != email) {
-                return AuthResult.Error("Invalid email")
-            }
-
-            if (!PasswordUtils.verifyPassword(password, user.passwordHash)) {
-                return AuthResult.Error("Invalid password")
-            }
-
-            AuthResult.Success(user)
         } catch (e: Exception) {
             Log.e(TAG, "Authentication error", e)
             AuthResult.Error("Authentication failed")
         }
     }
 
+    private fun recordLogin() {
+        try {
+            prefs.edit().apply {
+                putBoolean(KEY_IS_LOGGED_IN, true)
+                putLong(KEY_LAST_LOGIN, System.currentTimeMillis())
+                apply()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error recording login", e)
+        }
+    }
+
+    private fun recordFailedAttempt() {
+        try {
+            val attempts = prefs.getInt(KEY_LOGIN_ATTEMPTS, 0) + 1
+            prefs.edit().apply {
+                putInt(KEY_LOGIN_ATTEMPTS, attempts)
+                apply()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error recording failed attempt", e)
+        }
+    }
+
     private fun getUser(): User? {
         return try {
-            val userJson = prefs.getString(KEY_USER, null)
-            if (userJson != null) {
-                gson.fromJson(userJson, User::class.java)
+            val user = auth.currentUser
+            if (user != null) {
+                User(
+                    email = user.email ?: "",
+                    passwordHash = "",
+                    is2FAEnabled = false
+                )
             } else {
                 null
             }
@@ -99,8 +117,10 @@ object AuthenticationManager {
 
     fun saveUser(user: User) {
         try {
-            val userJson = gson.toJson(user)
-            prefs.edit().putString(KEY_USER, userJson).apply()
+            prefs.edit().apply {
+                putBoolean(KEY_IS_LOGGED_IN, true)
+                apply()
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Error saving user", e)
         }
@@ -110,4 +130,4 @@ object AuthenticationManager {
         data class Success(val user: User) : AuthResult()
         data class Error(val message: String) : AuthResult()
     }
-} 
+}

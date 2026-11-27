@@ -23,9 +23,14 @@
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
-        <pin-set expiration="2026-07-23">
-            <!-- Add your certificate pins here for enhanced security -->
-            <!-- Generate pins using: openssl x509 -in certificate.crt -pubkey -noout | openssl rsa -pubin -outform der | openssl dgst -sha256 -binary | base64 -->
+        <!--
+          Certificate pinning. Replace the pins below with the SHA-256 SPKI hashes of
+          your production server's leaf certificate(s). Generate with:
+            openssl x509 -in certificate.crt -pubkey -noout | openssl rsa -pubin -outform der | openssl dgst -sha256 -binary | base64
+          Set expiration to a date after your cert's validity.
+        -->
+        <pin-set expiration="2028-11-27">
+            <!-- <pin digest="SHA-256">BASE64_SPKI_HASH_HERE</pin> -->
         </pin-set>
     </domain-config>
 </network-security-config> 

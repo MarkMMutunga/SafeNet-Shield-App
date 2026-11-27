@@ -61,6 +61,20 @@
     public static *** i(...);
 }
 
+# Keep all Activities (declared in AndroidManifest.xml)
+-keep public class * extends androidx.appcompat.app.AppCompatActivity
+
+# Keep ViewBinding and DataBinding generated classes
+-keep class com.safenet.shield.databinding.** { *; }
+-keep class **.R$* { *; }
+
+# Keep custom View classes
+-keep public class * extends android.view.View {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
 # If your project uses WebView with JS, uncomment the following
 # and specify the fully qualified class name to the JavaScript interface
 # class:

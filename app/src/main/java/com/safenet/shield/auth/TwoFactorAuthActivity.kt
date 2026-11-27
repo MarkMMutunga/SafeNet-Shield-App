@@ -20,6 +20,7 @@ package com.safenet.shield.auth
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.safenet.shield.MainActivity
@@ -29,10 +30,14 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanIntentResult
 import com.journeyapps.barcodescanner.ScanOptions
 import org.json.JSONObject
+import java.security.SecureRandom
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 
 class TwoFactorAuthActivity : AppCompatActivity() {
     private lateinit var binding: ActivityTwoFactorAuthBinding
     private lateinit var securityUtils: SecurityUtils
+    private val TAG = "TwoFactorAuth"
     private val barcodeLauncher = registerForActivityResult(ScanContract()) { result: ScanIntentResult ->
         if (result.contents == null) {
             Toast.makeText(this, "Cancelled", Toast.LENGTH_LONG).show()
@@ -69,14 +74,19 @@ class TwoFactorAuthActivity : AppCompatActivity() {
 
     private fun verifyCode() {
         val code = binding.etVerificationCode.text.toString()
-        if (code.length != 6) {
+        if (code.length != 6 || !code.all { it.isDigit() }) {
             binding.tilVerificationCode.error = "Please enter a valid 6-digit code"
             return
         }
 
-        // TODO: Replace with actual 2FA verification
-        // This is just a placeholder for demonstration
-        val isValid = true // In real app, verify against the 2FA secret
+        val secret = securityUtils.get2FASecret()
+        if (secret.isNullOrEmpty()) {
+            binding.tilVerificationCode.error = "2FA is not set up"
+            return
+        }
+
+        // Real TOTP verification (RFC 6238)
+        val isValid = verifyTotpCode(secret, code)
 
         if (isValid) {
             Toast.makeText(this, "2FA verification successful", Toast.LENGTH_SHORT).show()
@@ -87,6 +97,37 @@ class TwoFactorAuthActivity : AppCompatActivity() {
         }
     }
 
+    private fun verifyTotpCode(secret: String, code: String): Boolean {
+        return try {
+            val key = Base32.decode(secret)
+            val timeStep = System.currentTimeMillis() / 30000L
+            val currentCode = generateTotp(key, timeStep)
+            // Allow a one-step window to account for clock skew
+            currentCode == code || generateTotp(key, timeStep - 1) == code || generateTotp(key, timeStep + 1) == code
+        } catch (e: Exception) {
+            Log.e(TAG, "TOTP verification failed", e)
+            false
+        }
+    }
+
+    private fun generateTotp(key: ByteArray, timeStep: Long): String {
+        val timeBytes = ByteArray(8)
+        for (i in 7 downTo 0) {
+            timeBytes[i] = (timeStep shr (i * 8)).toByte()
+        }
+        val mac = Mac.getInstance("HmacSHA1")
+        mac.init(SecretKeySpec(key, "HmacSHA1"))
+        val hash = mac.doFinal(timeBytes)
+        val offset = (hash[hash.size - 1] and 0xFF) and 0x0F
+        var binary =
+            ((hash[offset] and 0x7F) shl 24) or
+                ((hash[offset + 1] and 0xFF) shl 16) or
+                ((hash[offset + 2] and 0xFF) shl 8) or
+                (hash[offset + 3] and 0xFF)
+        binary %= 1000000
+        return "%06d".format(binary)
+    }
+
     private fun startQRScanner() {
         val options = ScanOptions()
         options.setPrompt("Scan QR Code")
@@ -94,4 +135,29 @@ class TwoFactorAuthActivity : AppCompatActivity() {
         options.setBarcodeImageEnabled(true)
         barcodeLauncher.launch(options)
     }
-} 
+
+    /**
+     * Base32 decoder for TOTP secrets.
+     */
+    private object Base32 {
+        private val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+
+        fun decode(secret: String): ByteArray {
+            val clean = secret.uppercase().replace("=", "").replace(" ", "")
+            var bits = 0
+            var value = 0
+            val output = mutableListOf<Byte>()
+            for (c in clean) {
+                val index = alphabet.indexOf(c)
+                if (index < 0) continue
+                bits = bits shl 5 or index
+                value += 5
+                if (value >= 8) {
+                    value -= 8
+                    output.add((bits shr value and 0xFF).toByte())
+                }
+            }
+            return output.toByteArray()
+        }
+    }
+}

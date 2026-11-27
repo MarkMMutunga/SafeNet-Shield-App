@@ -672,22 +672,23 @@ class GovernmentAPIIntegration(private val context: Context) {
     }
 
     private fun encryptReportData(payload: JSONObject): String {
-        // In production, use proper encryption
-        val data = payload.toString()
-        return android.util.Base64.encodeToString(data.toByteArray(), android.util.Base64.DEFAULT)
+        // Real AES-256-GCM encryption via Android Keystore (delegated to SecurityUtils)
+        val data = payload.toString().toByteArray(Charsets.UTF_8)
+        val encrypted = SecurityUtils.getInstance(context).encryptData(data)
+        return android.util.Base64.encodeToString(encrypted, android.util.Base64.NO_WRAP)
     }
 
     private fun generateAuthSignature(data: String, agency: GovernmentAgency): String {
         return try {
             val key = getAPIKey(agency)
             val mac = Mac.getInstance("HmacSHA256")
-            val secretKey = SecretKeySpec(key.toByteArray(), "HmacSHA256")
+            val secretKey = SecretKeySpec(key.toByteArray(Charsets.UTF_8), "HmacSHA256")
             mac.init(secretKey)
-            val signature = mac.doFinal(data.toByteArray())
+            val signature = mac.doFinal(data.toByteArray(Charsets.UTF_8))
             android.util.Base64.encodeToString(signature, android.util.Base64.DEFAULT)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to generate auth signature", e)
-            "fallback_signature"
+            throw e
         }
     }
 

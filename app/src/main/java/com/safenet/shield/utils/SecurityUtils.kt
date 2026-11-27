@@ -21,12 +21,20 @@ package com.safenet.shield.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
+import java.security.KeyStore
 import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import java.util.concurrent.TimeUnit
 
 class SecurityUtils private constructor(context: Context) {
+    private val context: Context = context.applicationContext
     private val sharedPreferences: SharedPreferences = context.getSharedPreferences(
         PREFS_NAME,
         Context.MODE_PRIVATE
@@ -53,7 +61,6 @@ class SecurityUtils private constructor(context: Context) {
         private const val KEY_2FA_ENABLED = "2fa_enabled"
         private const val KEY_2FA_SECRET = "2fa_secret"
         private const val KEY_USER_EMAIL = "user_email"
-        private const val KEY_USER_PASSWORD = "user_password"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
 
@@ -61,11 +68,14 @@ class SecurityUtils private constructor(context: Context) {
         private const val MAX_LOGIN_ATTEMPTS = 5
         private const val LOCKOUT_DURATION_MINUTES = 15L
         private const val SESSION_DURATION_HOURS = 24L
+
+        private const val KEYSTORE_ALIAS = "safenet_master_key"
     }
 
     fun initialize(context: Context) {
         try {
-            // Initialize any other necessary components
+            // Ensure the encryption key exists in the Android Keystore
+            getOrCreateKey()
         } catch (e: Exception) {
             Log.e(TAG, "Error initializing SecurityUtils", e)
             throw e
@@ -150,14 +160,14 @@ class SecurityUtils private constructor(context: Context) {
 
             val token = sharedPreferences.getString(KEY_SESSION_TOKEN, null)
             val timestamp = sharedPreferences.getLong(KEY_SESSION_TIMESTAMP, 0)
-            
+
             if (token == null || timestamp == 0L) {
                 return false
             }
 
             val currentTime = System.currentTimeMillis()
             val sessionAge = TimeUnit.MILLISECONDS.toHours(currentTime - timestamp)
-            
+
             return sessionAge < SESSION_DURATION_HOURS
         } catch (e: Exception) {
             Log.e(TAG, "Error checking session validity", e)
@@ -204,27 +214,49 @@ class SecurityUtils private constructor(context: Context) {
 
     /**
      * 2FA Functions
+     * Secrets are encrypted at rest via Android Keystore AES-256-GCM.
      */
     fun is2FAEnabled(): Boolean {
         return sharedPreferences.getBoolean(KEY_2FA_ENABLED, false)
     }
 
     fun enable2FA(secret: String) {
-        sharedPreferences.edit()
-            .putBoolean(KEY_2FA_ENABLED, true)
-            .putString(KEY_2FA_SECRET, secret)
-            .apply()
+        try {
+            val encrypted = Base64.encodeToString(encryptData(secret.toByteArray()), Base64.NO_WRAP)
+            sharedPreferences.edit().apply {
+                putBoolean(KEY_2FA_ENABLED, true)
+                putString(KEY_2FA_SECRET, encrypted)
+                apply()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error enabling 2FA", e)
+        }
     }
 
     fun disable2FA() {
-        sharedPreferences.edit()
-            .putBoolean(KEY_2FA_ENABLED, false)
-            .remove(KEY_2FA_SECRET)
-            .apply()
+        try {
+            sharedPreferences.edit().apply {
+                putBoolean(KEY_2FA_ENABLED, false)
+                remove(KEY_2FA_SECRET)
+                apply()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error disabling 2FA", e)
+        }
     }
 
     fun get2FASecret(): String? {
-        return sharedPreferences.getString(KEY_2FA_SECRET, null)
+        return try {
+            val encrypted = sharedPreferences.getString(KEY_2FA_SECRET, null)
+            if (encrypted.isNullOrEmpty()) null
+            else {
+                val decoded = Base64.decode(encrypted, Base64.NO_WRAP)
+                String(decryptData(decoded))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error getting 2FA secret", e)
+            null
+        }
     }
 
     fun createSession(username: String): String {
@@ -242,82 +274,69 @@ class SecurityUtils private constructor(context: Context) {
         }
     }
 
-    fun registerUser(email: String, hashedPassword: String, name: String): Boolean {
-        return try {
-            // Check if user already exists
-            val existingEmail = sharedPreferences.getString(KEY_USER_EMAIL, null)
-            if (existingEmail != null) {
-                return false
-            }
-
-            // Store user data
-            sharedPreferences.edit().apply {
-                putString(KEY_USER_EMAIL, email)
-                putString(KEY_USER_PASSWORD, hashedPassword)
-                putString(KEY_USER_NAME, name)
-                apply()
-            }
-            true
-        } catch (e: Exception) {
-            Log.e(TAG, "Error registering user", e)
-            false
-        }
-    }
-
-    fun verifyUser(email: String, hashedPassword: String): Boolean {
-        return try {
-            val storedEmail = sharedPreferences.getString(KEY_USER_EMAIL, null)
-            val storedPassword = sharedPreferences.getString(KEY_USER_PASSWORD, null)
-            
-            email == storedEmail && hashedPassword == storedPassword
-        } catch (e: Exception) {
-            Log.e(TAG, "Error verifying user", e)
-            false
-        }
-    }
-
     fun getUserName(): String? {
         return sharedPreferences.getString(KEY_USER_NAME, null)
     }
 
     /**
-     * Encrypt data for secure storage
+     * Encrypt data for secure storage using AES-256-GCM with Android Keystore.
      */
-    fun encryptData(data: ByteArray, context: Context): ByteArray {
+    fun encryptData(data: ByteArray): ByteArray {
         return try {
-            // Simple XOR encryption for demonstration
-            // In production, use proper AES encryption with Android Keystore
-            val key = "SafeNetShieldKey".toByteArray()
-            val encrypted = ByteArray(data.size)
-            
-            for (i in data.indices) {
-                encrypted[i] = (data[i].toInt() xor key[i % key.size].toInt()).toByte()
-            }
-            
-            encrypted
+            val key = getOrCreateKey()
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            val iv = ByteArray(12)
+            SecureRandom().nextBytes(iv)
+            cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
+            val encrypted = cipher.doFinal(data)
+            // Prepend IV to ciphertext for storage
+            val result = ByteArray(12 + encrypted.size)
+            System.arraycopy(iv, 0, result, 0, 12)
+            System.arraycopy(encrypted, 0, result, 12, encrypted.size)
+            result
         } catch (e: Exception) {
             Log.e(TAG, "Encryption failed", e)
-            data // Return original data if encryption fails
+            throw e
         }
     }
 
     /**
-     * Decrypt data from secure storage
+     * Decrypt data from secure storage using AES-256-GCM with Android Keystore.
      */
-    fun decryptData(encryptedData: ByteArray, context: Context): ByteArray {
+    fun decryptData(encryptedData: ByteArray): ByteArray {
         return try {
-            // Simple XOR decryption (same as encryption for XOR)
-            val key = "SafeNetShieldKey".toByteArray()
-            val decrypted = ByteArray(encryptedData.size)
-            
-            for (i in encryptedData.indices) {
-                decrypted[i] = (encryptedData[i].toInt() xor key[i % key.size].toInt()).toByte()
-            }
-            
-            decrypted
+            val key = getOrCreateKey()
+            val iv = encryptedData.copyOfRange(0, 12)
+            val ciphertext = encryptedData.copyOfRange(12, encryptedData.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
+            cipher.doFinal(ciphertext)
         } catch (e: Exception) {
             Log.e(TAG, "Decryption failed", e)
-            encryptedData // Return encrypted data if decryption fails
+            throw e
         }
     }
-} 
+
+    /**
+     * Retrieves or creates a device-bound AES-256 key in the Android Keystore.
+     * The key never leaves the hardware-backed keystore on supported devices.
+     */
+    fun getOrCreateKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if (!keyStore.containsAlias(KEYSTORE_ALIAS)) {
+            val keyGenerator = KeyGenerator.getInstance(
+                KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore"
+            )
+            keyGenerator.init(KeyGenParameterSpec.Builder(
+                KEYSTORE_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build())
+            keyGenerator.generateKey()
+        }
+        return keyStore.getKey(KEYSTORE_ALIAS, null) as SecretKey
+    }
+}

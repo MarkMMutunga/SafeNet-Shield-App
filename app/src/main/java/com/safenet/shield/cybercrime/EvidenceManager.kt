@@ -93,7 +93,7 @@ class EvidenceManager(private val context: Context) {
             // Read and encrypt file data
             val originalData = inputStream.readBytes()
             val securityUtils = SecurityUtils.getInstance(context)
-            val encryptedData = securityUtils.encryptData(originalData, context)
+            val encryptedData = securityUtils.encryptData(originalData)
             
             // Write encrypted data
             FileOutputStream(evidenceFile).use { output ->
@@ -150,7 +150,7 @@ class EvidenceManager(private val context: Context) {
             // Read encrypted data
             val encryptedData = evidenceFile.readBytes()
             val securityUtils = SecurityUtils.getInstance(context)
-            val decryptedData = securityUtils.decryptData(encryptedData, context)
+            val decryptedData = securityUtils.decryptData(encryptedData)
 
             // Retrieve metadata
             val metadata = getMetadata(evidenceId)

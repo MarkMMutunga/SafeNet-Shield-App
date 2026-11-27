@@ -29,7 +29,9 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
+import javax.crypto.Mac
 import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import kotlin.collections.HashMap
 
@@ -720,33 +722,72 @@ class BlockchainEvidenceSystem(private val context: Context) {
     }
 
     private fun encryptContent(content: ByteArray, key: SecretKey): ByteArray {
-        val cipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
-        cipher.init(Cipher.ENCRYPT_MODE, key)
-        return cipher.doFinal(content)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        val iv = ByteArray(12)
+        SecureRandom().nextBytes(iv)
+        cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
+        val encrypted = cipher.doFinal(content)
+        val result = ByteArray(12 + encrypted.size)
+        System.arraycopy(iv, 0, result, 0, 12)
+        System.arraycopy(encrypted, 0, result, 12, encrypted.size)
+        return result
     }
 
     private fun encryptKey(key: SecretKey): String {
-        // In production, encrypt with user's master key or use Android Keystore
-        return android.util.Base64.encodeToString(key.encoded, android.util.Base64.DEFAULT)
+        // Encrypt the wrapping key with a device-bound keystore key via SecurityUtils
+        return android.util.Base64.encodeToString(
+            SecurityUtils.getInstance(context).encryptData(key.encoded),
+            android.util.Base64.NO_WRAP
+        )
     }
 
     private fun decryptEvidence(evidence: StoredEvidence): ByteArray {
-        val keyBytes = android.util.Base64.decode(evidence.encryptionKey, android.util.Base64.DEFAULT)
-        val key = SecretKeySpec(keyBytes, "AES")
-        
-        val cipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
-        cipher.init(Cipher.DECRYPT_MODE, key)
-        return cipher.doFinal(evidence.encryptedContent)
+        val encryptionKeyBytes = SecurityUtils.getInstance(context)
+            .decryptData(android.util.Base64.decode(evidence.encryptionKey, android.util.Base64.DEFAULT))
+        val key = SecretKeySpec(encryptionKeyBytes, "AES")
+
+        val iv = evidence.encryptedContent.copyOfRange(0, 12)
+        val ciphertext = evidence.encryptedContent.copyOfRange(12, evidence.encryptedContent.size)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
+        return cipher.doFinal(ciphertext)
     }
 
     private fun generateDigitalSignature(data: String): String {
-        // Simplified signature - in production use proper digital signature algorithms
-        return calculateSHA256(data.toByteArray())
+        return try {
+            val key = getSigningKey()
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(key.toByteArray(), "HmacSHA256"))
+            android.util.Base64.encodeToString(mac.doFinal(data.toByteArray()), android.util.Base64.NO_WRAP)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to generate digital signature", e)
+            throw e
+        }
     }
 
     private fun verifyDigitalSignature(signature: String, signer: String): Boolean {
-        // Simplified verification - in production verify against public key
-        return signature.isNotEmpty() && signature.length == 64 // SHA-256 hex length
+        return try {
+            val key = getSigningKey()
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(key.toByteArray(), "HmacSHA256"))
+            val expected = android.util.Base64.encodeToString(
+                mac.doFinal(signature.toByteArray()),
+                android.util.Base64.NO_WRAP
+            )
+            // Constant-time comparison
+            MessageDigest.isEqual(signature.toByteArray(), expected.toByteArray())
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to verify digital signature", e)
+            false
+        }
+    }
+
+    private fun getSigningKey(): SecretKey {
+        return SecurityUtils.getInstance(context).let { utils ->
+            // Derive a deterministic signing key from the keystore-backed key
+            val keystoreKey = utils.getOrCreateKey()
+            javax.crypto.spec.SecretKeySpec(keystoreKey.encoded, "HmacSHA256")
+        }
     }
 
     private fun determineMimeType(evidenceType: EvidenceType): String {

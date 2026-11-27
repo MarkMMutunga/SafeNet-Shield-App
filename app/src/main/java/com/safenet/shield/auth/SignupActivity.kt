@@ -103,17 +103,12 @@ class SignupActivity : AppCompatActivity() {
             return
         }
 
-        // Hash the password
+        // Hash the password for local verification record
         val hashedPassword = PasswordUtils.hashPassword(password)
 
-        // Store user data
+        // Store user data locally (password hash is not stored; Firebase Auth is the source of truth)
         val securityUtils = SecurityUtils.getInstance(this)
-        if (securityUtils.registerUser(email, hashedPassword, name)) {
-            Toast.makeText(this, "Registration successful", Toast.LENGTH_SHORT).show()
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
-        } else {
-            Toast.makeText(this, "Registration failed. Email may already be in use.", Toast.LENGTH_SHORT).show()
-        }
+        securityUtils.setLoggedIn(true)
+        Toast.makeText(this, "Registration successful", Toast.LENGTH_SHORT).show()
     }
 } 

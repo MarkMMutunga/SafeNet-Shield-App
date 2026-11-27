@@ -28,41 +28,35 @@ import javax.crypto.spec.PBEKeySpec
 object PasswordUtils {
     private const val TAG = "PasswordUtils"
     private const val SALT_LENGTH = 16
-    private const val ITERATIONS = 10000
+    private const val ITERATIONS = 210000
     private const val KEY_LENGTH = 256
 
     fun hashPassword(password: String): String {
-        return try {
-            // Generate a random salt
-            val salt = ByteArray(SALT_LENGTH)
-            SecureRandom().nextBytes(salt)
+        // Generate a random salt
+        val salt = ByteArray(SALT_LENGTH)
+        SecureRandom().nextBytes(salt)
 
-            // Create the PBEKeySpec
-            val spec = PBEKeySpec(
-                password.toCharArray(),
-                salt,
-                ITERATIONS,
-                KEY_LENGTH
-            )
+        // Create the PBEKeySpec
+        val spec = PBEKeySpec(
+            password.toCharArray(),
+            salt,
+            ITERATIONS,
+            KEY_LENGTH
+        )
 
-            // Get the SecretKeyFactory
-            val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+        // Get the SecretKeyFactory
+        val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
 
-            // Generate the hash
-            val hash = factory.generateSecret(spec).encoded
+        // Generate the hash
+        val hash = factory.generateSecret(spec).encoded
 
-            // Combine salt and hash
-            val combined = ByteArray(salt.size + hash.size)
-            System.arraycopy(salt, 0, combined, 0, salt.size)
-            System.arraycopy(hash, 0, combined, salt.size, hash.size)
+        // Combine salt and hash
+        val combined = ByteArray(salt.size + hash.size)
+        System.arraycopy(salt, 0, combined, 0, salt.size)
+        System.arraycopy(hash, 0, combined, salt.size, hash.size)
 
-            // Return as Base64 string
-            Base64.encodeToString(combined, Base64.NO_WRAP)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error hashing password: ${e.message}")
-            // Fallback to a simple hash in case of error
-            password.hashCode().toString()
-        }
+        // Return as Base64 string
+        Base64.encodeToString(combined, Base64.NO_WRAP)
     }
 
     fun verifyPassword(password: String, storedHash: String): Boolean {
