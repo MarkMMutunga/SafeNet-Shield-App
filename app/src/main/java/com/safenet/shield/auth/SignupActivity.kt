@@ -27,7 +27,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.safenet.shield.R
 import com.safenet.shield.databinding.ActivitySignupBinding
-import com.safenet.shield.utils.PasswordUtils
 import com.safenet.shield.utils.SecurityUtils
 
 class SignupActivity : AppCompatActivity() {
@@ -102,9 +101,6 @@ class SignupActivity : AppCompatActivity() {
             Toast.makeText(this, "Password must be at least 8 characters", Toast.LENGTH_SHORT).show()
             return
         }
-
-        // Hash the password for local verification record
-        val hashedPassword = PasswordUtils.hashPassword(password)
 
         // Store user data locally (password hash is not stored; Firebase Auth is the source of truth)
         val securityUtils = SecurityUtils.getInstance(this)
