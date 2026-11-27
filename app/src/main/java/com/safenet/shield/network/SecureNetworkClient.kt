@@ -20,7 +20,6 @@
 package com.safenet.shield.network
 
 import android.util.Log
-import okhttp3.CertificatePinner
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -41,16 +40,16 @@ object SecureNetworkClient {
     
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
-        .certificatePinner(
-            CertificatePinner.Builder()
-                // Pin the production API host. Replace the SHA-256 SPKI hash below with
-                // the real value from your server's leaf certificate:
-                //   openssl s_client -connect api.safenet-shield.com:443 </dev/null 2>/dev/null |
-                //     openssl x509 -pubkey -noout | openssl pkey -pubin -outform der |
-                //     openssl dgst -sha256 -binary | base64
-                .add("api.safenet-shield.com", "sha256/REPLACE_WITH_REAL_SPKI_HASH")
-                .build()
-        )
+        // Certificate pinning placeholder. To enable pinning, uncomment and replace
+        // with the real SHA-256 SPKI hash of your production server's leaf certificate:
+        //   openssl s_client -connect api.safenet-shield.com:443 </dev/null 2>/dev/null |
+        //     openssl x509 -pubkey -noout | openssl pkey -pubin -outform der |
+        //     openssl dgst -sha256 -binary | base64
+        // .certificatePinner(
+        //     CertificatePinner.Builder()
+        //         .add("api.safenet-shield.com", "sha256/YOUR_REAL_SPKI_HASH_HERE")
+        //         .build()
+        // )
         // Using system default SSL configuration for proper certificate validation
         .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
