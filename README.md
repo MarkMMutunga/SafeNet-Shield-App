@@ -110,6 +110,27 @@
 - ✅ **Rate Limiting** - Advanced DDoS protection
 - ✅ **API Security** - OAuth 2.0 with PKCE extension
 
+## 🔐 Security Implementation Details
+
+### Cryptography
+- **AES-256-GCM** for all at-rest encryption (evidence, 2FA secrets, sensitive fields) backed by the Android Keystore
+- **PBKDF2-HMAC-SHA256** with 210,000 iterations for password hashing (OWASP-recommended)
+- **HMAC-SHA256** for digital signatures and API request signing (no bare hashes)
+- **No plaintext password storage** — Firebase Auth is the credential store; nothing is persisted locally
+- **No reversible "encryption" fallbacks** — encryption failures throw rather than returning plaintext
+
+### Application Security
+- **R8/ProGuard minification** enabled on release builds (`isMinifyEnabled = true`, `shrinkResources = true`)
+- **`allowBackup="false"`** to block adb-backup extraction of app data
+- **Logging stripped** in release builds via ProGuard rules
+- **Session tokens** are 256-bit cryptographically random values stored in SharedPreferences (not encrypted, not a secret)
+
+### Network Security
+- **Network Security Config** enforces `cleartextTrafficPermitted="false"` and system trust anchors only
+- **Certificate pinning** placeholder configured in `network_security_config.xml` — insert your production SPKI pins before release
+- **CertificatePinner** on `SecureNetworkClient` for `api.safenet-shield.com` — replace `REPLACE_WITH_REAL_SPKI_HASH` with your real pin
+- **HttpLoggingInterceptor** set to `NONE` to prevent sensitive data exposure in logs
+
 ## 🚀 Installation & Setup
 
 ### Prerequisites
@@ -138,7 +159,7 @@ cd SafeNet-Shield-App
    - Cloud Functions
    - ML Kit
    - App Check
-3. Download `google-services.json` and place in `app/` directory
+3. Download `google-services.json` and place in `app/` directory (**required** — without it Firebase services will not initialize)
 4. Configure security rules (see Security Setup section)
 
 #### 3. Advanced Configuration
