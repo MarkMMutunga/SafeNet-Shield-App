@@ -85,43 +85,43 @@ class MainActivity : AppCompatActivity() {
             }
 
             // Set up report button
-            binding.reportButton.setOnClickListener {
+            binding.reportCard.setOnClickListener {
                 startActivity(Intent(this, ReportActivity::class.java))
             }
 
-            // Set up safety tips button
-            binding.safetyTipsButton.setOnClickListener {
-                startActivity(Intent(this, SafetyTipsActivity::class.java))
-            }
-
-            // Set up emergency contacts button
-            binding.emergencyContactsButton.setOnClickListener {
-                startActivity(Intent(this, EmergencyContactsActivity::class.java))
-            }
-
             // Set up AI Assistant button
-            binding.aiAssistantButton.setOnClickListener {
+            binding.aiCard.setOnClickListener {
                 startActivity(Intent(this, AIAssistantActivity::class.java))
             }
 
             // Set up Community Intelligence button
-            binding.communityButton.setOnClickListener {
+            binding.communityCard.setOnClickListener {
                 startActivity(Intent(this, CommunityActivity::class.java))
             }
 
             // Set up Government Services button
-            binding.governmentButton.setOnClickListener {
+            binding.governmentCard.setOnClickListener {
                 startActivity(Intent(this, GovernmentActivity::class.java))
             }
 
             // Set up Blockchain Evidence button
-            binding.blockchainButton.setOnClickListener {
+            binding.blockchainCard.setOnClickListener {
                 startActivity(Intent(this, BlockchainActivity::class.java))
             }
 
             // Set up Wearable Devices button
-            binding.wearableButton.setOnClickListener {
+            binding.wearableCard.setOnClickListener {
                 startActivity(Intent(this, WearableActivity::class.java))
+            }
+
+            // Set up Safety Tips button
+            binding.safetyCard.setOnClickListener {
+                startActivity(Intent(this, SafetyTipsActivity::class.java))
+            }
+
+            // Set up Emergency Contacts button
+            binding.emergencyCard.setOnClickListener {
+                startActivity(Intent(this, EmergencyContactsActivity::class.java))
             }
 
             // Set up logout button

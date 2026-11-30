@@ -5,7 +5,7 @@
 <androidx.core.widget.NestedScrollView
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="?attr/colorBackground">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -27,7 +27,7 @@
             android:text="Welcome to SafeNet Shield"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorPrimaryText"
             app:layout_constraintTop_toBottomOf="@+id/toolbar"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -47,12 +47,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/reportCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/primary_blue">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -65,23 +68,17 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_report"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Report Incident"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/reportButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -89,12 +86,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/aiCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/ai_purple">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -107,23 +107,17 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_ai_brain"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="AI Assistant"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/aiAssistantButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -131,12 +125,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/communityCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/community_green">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -149,23 +146,17 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_community"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Community Intel"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/communityButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -173,12 +164,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/blockchainCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/blockchain_orange">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -191,23 +185,17 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_blockchain"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Evidence Chain"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/blockchainButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
         </GridLayout>
@@ -220,7 +208,7 @@
             android:text="Advanced Features"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="@color/text_primary"
+            android:textColor="?attr/colorPrimaryText"
             android:layout_marginTop="32dp"
             app:layout_constraintTop_toBottomOf="@+id/coreGrid"
             app:layout_constraintStart_toStartOf="parent" />
@@ -238,12 +226,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/governmentCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/government_red">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -256,23 +247,17 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_government"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Gov Services"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/governmentButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -280,12 +265,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/wearableCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/wearable_teal">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -298,23 +286,17 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_smartwatch"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Wearables"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/wearableButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -322,12 +304,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/safetyCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/safety_yellow">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -340,23 +325,17 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_safety_tips"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Safety Tips"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/safetyTipsButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -364,12 +343,15 @@
             <androidx.cardview.widget.CardView
                 android:id="@+id/emergencyCard"
                 android:layout_width="0dp"
-                android:layout_height="120dp"
+                android:layout_height="140dp"
                 android:layout_margin="8dp"
                 android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:cardBackgroundColor="@color/emergency_red">
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="?attr/colorCard">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -382,40 +364,32 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_emergency"
-                        android:tint="@color/white" />
+                        android:tint="?attr/colorIcon" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Emergency"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorPrimaryText"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginTop="8dp"/>
 
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/emergencyContactsButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
         </GridLayout>
 
         <!-- Logout Button -->
-        <androidx.appcompat.widget.AppCompatButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/logoutButton"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="32dp"
             android:layout_marginBottom="16dp"
             android:text="Logout"
-            android:textColor="@color/white"
-            android:background="@drawable/button_logout"
             app:layout_constraintTop_toBottomOf="@+id/advancedGrid"
             app:layout_constraintBottom_toBottomOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>
-</layout> 
+</layout>

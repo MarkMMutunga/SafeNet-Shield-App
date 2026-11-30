@@ -9,9 +9,17 @@
         <item name="colorSecondaryVariant">@color/secondary_dark</item>
         <item name="colorOnSecondary">@color/black</item>
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:windowBackground">?attr/colorBackground</item>
+        <item name="android:textColorPrimary">?attr/colorPrimaryText</item>
+        <item name="android:textColorSecondary">?attr/colorSecondaryText</item>
+
+        <!-- Custom theme attributes -->
+        <item name="colorBackground">@color/background</item>
+        <item name="colorCard">@color/card_background</item>
+        <item name="colorPrimaryText">@color/text_primary</item>
+        <item name="colorSecondaryText">@color/text_secondary</item>
+        <item name="colorIcon">@color/icon_color</item>
+        <item name="colorSurface">@color/surface</item>
     </style>
 
     <style name="Theme.SafeNetShield.NoActionBar" parent="Theme.SafeNetShield">
@@ -20,7 +28,7 @@
     </style>
 
     <style name="Theme.SafeNetShield.Splash" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowBackground">?attr/colorBackground</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowDrawsSystemBarBackgrounds">false</item>
         <item name="android:windowTranslucentStatus">true</item>

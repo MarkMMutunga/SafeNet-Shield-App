@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App Theme Colors (Dark Theme) -->
+    <color name="primary">#3B82F6</color>
+    <color name="primary_dark">#2563EB</color>
+    <color name="secondary">#10B981</color>
+    <color name="secondary_dark">#059669</color>
+
+    <!-- Theme Required Colors -->
+    <color name="cloud_white">#F9FAFB</color>
+    <color name="courage_violet">#8B5CF6</color>
+    <color name="soft_teal">#10B981</color>
+
+    <!-- Card and Background Colors (Dark) -->
+    <color name="card_background">#1F2937</color>
+    <color name="background">#0B1120</color>
+    <color name="midnight_blue">#0B1120</color>
+
+    <!-- Input and Interactive Elements -->
+    <color name="input_background">#1F2937</color>
+    <color name="input_stroke">#3B82F6</color>
+    <color name="button_background">#3B82F6</color>
+    <color name="button_text">#F9FAFB</color>
+    <color name="switch_track">#1F2937</color>
+    <color name="switch_thumb">#3B82F6</color>
+
+    <!-- Text Colors (Dark) -->
+    <color name="text_primary">#F9FAFB</color>
+    <color name="text_secondary">#9CA3AF</color>
+    <color name="icon_color">#F9FAFB</color>
+
+    <!-- Surface -->
+    <color name="surface">#1F2937</color>
+
+    <!-- Advanced Feature Card Colors -->
+    <color name="primary_blue">#3B82F6</color>
+    <color name="ai_purple">#8B5CF6</color>
+    <color name="community_green">#10B981</color>
+    <color name="blockchain_orange">#F59E0B</color>
+    <color name="government_red">#EF4444</color>
+    <color name="wearable_teal">#14B8A6</color>
+    <color name="safety_yellow">#F59E0B</color>
+    <color name="emergency_red">#DC2626</color>
+
+    <!-- Status Colors -->
+    <color name="success">#10B981</color>
+    <color name="warning">#F59E0B</color>
+    <color name="error">#EF4444</color>
+
+    <!-- Utility Colors -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+</resources>

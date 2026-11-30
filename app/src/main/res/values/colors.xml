@@ -1,48 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- App Theme Colors -->
-    <color name="primary">#3B82F6</color>  <!-- Aurora Blue -->
-    <color name="primary_dark">#2563EB</color>  <!-- Darker shade of Aurora Blue -->
-    <color name="secondary">#10B981</color>  <!-- Mint Green Glow -->
-    <color name="secondary_dark">#059669</color>  <!-- Darker shade of Mint Green -->
-    
+    <!-- App Theme Colors (Light Theme - Default) -->
+    <color name="primary">#3B82F6</color>
+    <color name="primary_dark">#2563EB</color>
+    <color name="secondary">#10B981</color>
+    <color name="secondary_dark">#059669</color>
+
     <!-- Theme Required Colors -->
-    <color name="cloud_white">#F9FAFB</color>  <!-- Same as text_primary -->
-    <color name="courage_violet">#8B5CF6</color>  <!-- Violet Blur -->
-    <color name="soft_teal">#10B981</color>  <!-- Same as secondary -->
-    
-    <!-- Card and Background Colors -->
-    <color name="card_background">#1F2937</color>  <!-- Slate Glass -->
-    <color name="background">#0B1120</color>  <!-- Deep Space Navy -->
-    <color name="midnight_blue">#0B1120</color>  <!-- Deep Space Navy -->
-    
+    <color name="cloud_white">#F9FAFB</color>
+    <color name="courage_violet">#8B5CF6</color>
+    <color name="soft_teal">#10B981</color>
+
+    <!-- Card and Background Colors (Light) -->
+    <color name="card_background">#FFFFFF</color>
+    <color name="background">#FFFFFF</color>
+    <color name="midnight_blue">#0B1120</color>
+
     <!-- Input and Interactive Elements -->
-    <color name="input_background">#1F2937</color>
+    <color name="input_background">#F3F4F6</color>
     <color name="input_stroke">#3B82F6</color>
     <color name="button_background">#3B82F6</color>
-    <color name="button_text">#F9FAFB</color>
-    <color name="switch_track">#1F2937</color>
+    <color name="button_text">#FFFFFF</color>
+    <color name="switch_track">#E5E7EB</color>
     <color name="switch_thumb">#3B82F6</color>
-    
-    <!-- Text Colors -->
-    <color name="text_primary">#F9FAFB</color>  <!-- Cloud White -->
-    <color name="text_secondary">#9CA3AF</color>  <!-- Cool Gray -->
-    
+
+    <!-- Text Colors (Light) -->
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="icon_color">#111827</color>
+
+    <!-- Surface -->
+    <color name="surface">#FFFFFF</color>
+
     <!-- Advanced Feature Card Colors -->
-    <color name="primary_blue">#3B82F6</color>  <!-- Main Blue -->
-    <color name="ai_purple">#8B5CF6</color>  <!-- AI Purple -->
-    <color name="community_green">#10B981</color>  <!-- Community Green -->
-    <color name="blockchain_orange">#F59E0B</color>  <!-- Blockchain Orange -->
-    <color name="government_red">#EF4444</color>  <!-- Government Red -->
-    <color name="wearable_teal">#14B8A6</color>  <!-- Wearable Teal -->
-    <color name="safety_yellow">#F59E0B</color>  <!-- Safety Yellow -->
-    <color name="emergency_red">#DC2626</color>  <!-- Emergency Red -->
-    
+    <color name="primary_blue">#3B82F6</color>
+    <color name="ai_purple">#8B5CF6</color>
+    <color name="community_green">#10B981</color>
+    <color name="blockchain_orange">#F59E0B</color>
+    <color name="government_red">#EF4444</color>
+    <color name="wearable_teal">#14B8A6</color>
+    <color name="safety_yellow">#F59E0B</color>
+    <color name="emergency_red">#DC2626</color>
+
     <!-- Status Colors -->
-    <color name="success">#10B981</color>  <!-- Success Green -->
-    <color name="warning">#F59E0B</color>  <!-- Warning Amber -->
-    <color name="error">#EF4444</color>    <!-- Error Red -->
-    
+    <color name="success">#10B981</color>
+    <color name="warning">#F59E0B</color>
+    <color name="error">#EF4444</color>
+
     <!-- Utility Colors -->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
