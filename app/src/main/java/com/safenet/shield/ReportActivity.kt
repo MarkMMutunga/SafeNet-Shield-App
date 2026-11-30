@@ -27,6 +27,7 @@ import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -102,6 +103,11 @@ class ReportActivity : AppCompatActivity() {
         binding = ActivityReportBinding.inflate(layoutInflater)
         setContentView(binding.root)
         
+        // Set up toolbar with back navigation
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setHomeAsUpIndicator(com.safenet.shield.R.drawable.ic_arrow_back)
+
         // Initialize cybercrime components
         cybercrimeSystem = CybercrimeReportingSystem(this)
         evidenceManager = EvidenceManager(this)
@@ -109,6 +115,16 @@ class ReportActivity : AppCompatActivity() {
         
         setupUI()
         setupCybercrimeTypes()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            android.R.id.home -> {
+                onBackPressed()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     private fun setupUI() {

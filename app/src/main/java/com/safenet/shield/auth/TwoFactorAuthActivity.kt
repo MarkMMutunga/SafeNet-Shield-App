@@ -21,6 +21,7 @@ package com.safenet.shield.auth
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.safenet.shield.MainActivity
@@ -57,6 +58,11 @@ class TwoFactorAuthActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityTwoFactorAuthBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Set up toolbar with back navigation
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setHomeAsUpIndicator(com.safenet.shield.R.drawable.ic_arrow_back)
 
         securityUtils = SecurityUtils.getInstance(this)
         setupClickListeners()
@@ -134,6 +140,16 @@ class TwoFactorAuthActivity : AppCompatActivity() {
         options.setBeepEnabled(false)
         options.setBarcodeImageEnabled(true)
         barcodeLauncher.launch(options)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            android.R.id.home -> {
+                onBackPressed()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     /**

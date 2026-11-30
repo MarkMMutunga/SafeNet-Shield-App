@@ -24,6 +24,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
+import android.view.MenuItem
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.FirebaseApp
@@ -45,7 +46,12 @@ class LoginActivity : AppCompatActivity() {
         try {
             binding = ActivityLoginBinding.inflate(layoutInflater)
             setContentView(binding.root)
-            
+
+            // Set up toolbar with back navigation
+            setSupportActionBar(binding.toolbar)
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+            supportActionBar?.setHomeAsUpIndicator(com.safenet.shield.R.drawable.ic_arrow_back)
+
             // Initialize security components
             securityUtils = SecurityUtils.getInstance(this)
             
@@ -216,6 +222,16 @@ class LoginActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Log.e(TAG, "Error during login", e)
             Toast.makeText(this, "Login failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            android.R.id.home -> {
+                onBackPressed()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
     }
 } 
