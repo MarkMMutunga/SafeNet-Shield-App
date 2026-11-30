@@ -34,6 +34,8 @@ class SplashActivity : AppCompatActivity() {
         private const val SPLASH_DELAY = 2000L
     }
 
+    private lateinit var securityUtils: SecurityUtils
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
@@ -42,12 +44,17 @@ class SplashActivity : AppCompatActivity() {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
             )
-            
+
             setContentView(R.layout.activity_splash)
             Log.d(TAG, "Splash screen started")
 
-            // Initialize security components
-            val securityUtils = SecurityUtils.getInstance(applicationContext)
+            // Initialize security components (keystore key creation)
+            securityUtils = SecurityUtils.getInstance(applicationContext)
+            try {
+                SecurityUtils.initialize(this)
+            } catch (e: Exception) {
+                Log.e(TAG, "SecurityUtils already initialized or failed", e)
+            }
             Log.d(TAG, "Security components initialized")
 
             // Delay for splash screen
@@ -81,11 +88,15 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun navigateToLogin() {
-        startActivity(Intent(this, LoginActivity::class.java))
-        finish()
+        try {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error navigating to login", e)
+        }
     }
 
     override fun onBackPressed() {
         // Disable back button during splash screen
     }
-} 
+}

@@ -21,6 +21,7 @@ package com.safenet.shield
 import android.app.Application
 import android.util.Log
 import com.google.firebase.FirebaseApp
+import com.safenet.shield.utils.SecurityUtils
 
 class ShieldApplication : Application() {
     private val TAG = "ShieldApplication"
@@ -32,6 +33,13 @@ class ShieldApplication : Application() {
             Log.d(TAG, "Firebase initialized successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Error initializing Firebase", e)
+        }
+
+        try {
+            SecurityUtils.initialize(this)
+            Log.d(TAG, "SecurityUtils initialized successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error initializing SecurityUtils", e)
         }
     }
 } 
